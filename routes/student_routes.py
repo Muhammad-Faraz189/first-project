@@ -12,17 +12,17 @@ load_dotenv()
 # --------- MongoDB Setup ----------
 from db.db import get_db
 db = get_db()
-client = db["hackathon_smit"]
-chats_collection = client["chats"]
-students_collection = client["students"]
+
+chats_collection = db["chats"]
+students_collection = db["students"]
 # --------- OpenAI + Agents ----------
 from agents import Agent, OpenAIChatCompletionsModel, ModelSettings, Runner  # type: ignore
 from openai import AsyncOpenAI  # type: ignore
-from tools.student_tool import      add_student,read_students, update_student, delete_student,read_student_by_id
+from tools.student_tool import   add_student,read_students, update_student, delete_student,read_student_by_id
 from tools.campus_faq import rag_query
 
 openai_client = AsyncOpenAI(
-    api_key=os.getenv("GEMINI_API_KEY"),
+    api_key=os.getenv("GOOGLE_API_KEY"),
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
 )
 agent = Agent(

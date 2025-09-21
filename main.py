@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
-from routes import student_routes
+from routes import student_routes, analytic_routes, user_routes
+import os   
 load_dotenv()
+
 
 
 
@@ -24,11 +26,6 @@ app.add_middleware(
 
 
 app.include_router(student_routes.student_router, prefix="/students", tags=["Student"])
-
-
-
-if __name__ == "__main__":
-    # for local dev only
-    import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+app.include_router(analytic_routes.analytics_router, prefix="/analytics", tags=["Analytics"])
+app.include_router(user_routes.user_router, prefix="/user", tags=["User Management"])
 

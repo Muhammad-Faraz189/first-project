@@ -4,7 +4,6 @@ from db.db import get_db
 import os
 from dotenv import load_dotenv
 from typing import Any
-from email_utils.email import _send_welcome_email
 load_dotenv()
 
 
@@ -58,63 +57,23 @@ def read_student_by_id(id: int):
 
 
 # ===== ADD STUDENT (primitive args to avoid Pydantic schema issues) =====
-#add a student My name is jawad.My id is 245290.My age is 18.My email is mrjawadhere@gmail.com.My department is Software_enginering
-# @function_tool
-# def add_student(id: int, name: str, age: int, email: str, department: str | None = None):
-#     print("Adding student...")
-#     """
-#     Add a new student to the database (primitive args for tool schema compatibility).
-
-#     Args:
-#         id (int): Numeric student id (unique in your domain).
-#         name (str)
-#         age (int)
-#         email (str)
-#         department (str)
-#         grade (str | None)
-#     """
-#     try:
-#         # Optional: ensure id uniqueness
-#         if collection.find_one({"id": id}):
-#             return {"Data": {}, "Error": True, "Message": f"Student with id={id} already exists"}
-
-#         doc = {
-#             "id": id,
-#             "name": name,
-#             "age": int(age),
-#             "email": email,
-#             "department": department,
-        
-#         }
-#         result = collection.insert_one(doc)
-#         print("Student added:", result.inserted_id)
-
-#         doc["_id"] = str(result.inserted_id)
-#         return {
-#             "Data": {"student": doc},
-#             "Error": False,
-#             "Message": "Student added successfully"
-#         }
-#     except Exception as e:
-#         return {"Data": {}, "Error": True, "Message": str(e)}
-
-# ===== ADD STUDENT (auto-send welcome email after insert) =====
+# add a student My name is jawad.My id is 245290.My age is 18.My email is mrjawadhere@gmail.com.My department is Software_enginering
 @function_tool
 def add_student(id: int, name: str, age: int, email: str, department: str | None = None):
     print("Adding student...")
     """
-    Add a new student to the database. After successful insert, automatically send a
-    welcome/department email to the provided student email.
+    Add a new student to the database (primitive args for tool schema compatibility).
 
     Args:
         id (int): Numeric student id (unique in your domain).
         name (str)
         age (int)
         email (str)
-        department (str | None)
+        department (str)
+        grade (str | None)
     """
     try:
-        # Ensure id uniqueness
+        # Optional: ensure id uniqueness
         if collection.find_one({"id": id}):
             return {"Data": {}, "Error": True, "Message": f"Student with id={id} already exists"}
 
@@ -122,33 +81,19 @@ def add_student(id: int, name: str, age: int, email: str, department: str | None
             "id": id,
             "name": name,
             "age": int(age),
-            "email": email.strip() if email else None,
+            "email": email,
             "department": department,
+        
         }
         result = collection.insert_one(doc)
         print("Student added:", result.inserted_id)
 
-        # Build return copy with string _id
-        inserted = collection.find_one({"_id": result.inserted_id})
-        if inserted:
-            inserted["_id"] = str(inserted["_id"])
-
-        # Try to send email (do not fail the whole call if email fails)
-        if doc.get("email"):
-            try:
-                _send_welcome_email(doc["email"], doc.get("name") or "Student", doc.get("department"))
-                email_status = {"sent": True, "to": doc["email"]}
-            except Exception as mail_err:
-                email_status = {"sent": False, "to": doc["email"], "error": str(mail_err)}
-        else:
-            email_status = {"sent": False, "to": None, "error": "No email provided"}
-
+        doc["_id"] = str(result.inserted_id)
         return {
-            "Data": {"student": inserted, "email_status": email_status},
+            "Data": {"student": doc},
             "Error": False,
             "Message": "Student added successfully"
         }
-
     except Exception as e:
         return {"Data": {}, "Error": True, "Message": str(e)}
 
@@ -216,5 +161,3 @@ def update_student(id: int, field: str, new_value: Any):
 
     except Exception as e:
         return {"Data": {}, "Error": True, "Message": str(e)}
-
-
